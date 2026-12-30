@@ -1,0 +1,827 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={The 4D Torquato--Stillinger (2008) Universal Optimality Conjecture Holds Across Cubic, Square, and Body-Centered Cubic Fiber Decompositions},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[Gaussian Optimality of $D_4$ Across Orthogonal Fiber Decompositions]{The 4D Torquato--Stillinger (2008) Universal Optimality Conjecture Holds Across Cubic, Square, and Body-Centered Cubic Fiber Decompositions}
+\author{Dave Goel}
+\subjclass[2020]{Primary 52C17; Secondary 82B21, 42B05, 11H31}
+\keywords{four-dimensional checkerboard lattice, Gaussian core model, universal optimality, completely monotone potential, theta functions, fiber decomposition}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25787248}{December 30, 2026, 10:25 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/PDFVX.MZTFT}{mathpreprints.org/PDFVX.MZTFT}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+In four-dimensional Euclidean space, the checkerboard lattice $D_4$ admits a body-centered hypercubic representation whose orthogonal coordinate projections decompose it into three complementary fiber structures of density one half: three-dimensional simple cubic layers spaced by $1/\sqrt{2}$, two-dimensional square layers in parallel planes over the unit square lattice, and parallel arithmetic progressions of spacing $\sqrt{2}$ over the body-centered cubic lattice. We prove that $D_4$ minimizes the lower limiting Gaussian pair energy at every positive parameter $a>0$, and consequently every nonnegative completely monotone function of squared distance, within all three classes. Each three-dimensional simple cubic layer and each two-dimensional square layer may carry its own arbitrary orthogonal transformation (equivalently rotation) and continuous translation, and each arithmetic progression its own continuous translation, with no periodicity or commensurability assumption. For every full-rank periodic configuration in any of the three classes, equality at any single positive parameter---or for any nonzero completely monotone potential of finite lattice energy---forces congruence to $D_4$. The proofs are entirely elementary and self-contained, requiring no computer assistance: they combine an exact shell-comparison inequality on cubic tori with a global convexity bound for one-dimensional theta functions derived from Jacobi's triple product, together with Poisson duality between the body-centered and face-centered cubic lattices. The unrestricted four-dimensional Torquato--Stillinger universal optimality conjecture remains open.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/PDFVX.MZTFT}{mathpreprints.org/PDFVX.MZTFT} and \href{https://github.com/david44hello/paper_d4_orthogonal_fiber_optimality/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-30, 10:25 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25787248}{doi:10.5281/zenodo.25787248} (latest \href{https://doi.org/10.5281/zenodo.25787247}{25787247}) \textperiodcentered{} \href{https://github.com/david44hello/paper_d4_orthogonal_fiber_optimality/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_d4_orthogonal_fiber_optimality/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+
+Write
+\[
+  D_4 = \Bigl\{x \in \mathbb{Z}^4 : \sum_{i=1}^4 x_i \in 2\mathbb{Z}\Bigr\}
+\]
+for the four-dimensional checkerboard lattice of point density $1/2$, and $B_T = \{x \in \mathbb{R}^4 : |x| \le T\}$ for the centered closed Euclidean ball of radius $T>0$. For a locally finite point configuration $X \subset \mathbb{R}^4$ (counting occurrences with multiplicities) and a parameter $a>0$, define the lower limiting ordered Gaussian pair energy per site by
+\[
+  \underline{E}_a(X) = \liminf_{T\to\infty} \frac{1}{|X \cap B_T|}
+  \sum_{x \ne y \in X \cap B_T} e^{-a|x-y|^2},
+  \qquad
+  E_{D_4}(a) = \sum_{0 \ne v \in D_4} e^{-a|v|^2},
+\]
+where $|X\cap B_T|$ denotes the cardinality of $X\cap B_T$ counted with multiplicities and the sum ranges over ordered pairs of distinct occurrences in $X\cap B_T$. More generally, for a nonnegative completely monotone function $f(r) = \int_{[0,\infty)} e^{-ar}\,d\nu(a)$ of squared distance $r = |x-y|^2$ (with $\nu$ a positive Borel measure on $[0,\infty)$), define $\underline{E}_f(X)$ and $E_{D_4}(f)$ by replacing $e^{-a|x-y|^2}$ with $f(|x-y|^2)$. A configuration $X \subset \mathbb{R}^4$ is called \emph{full-rank periodic} if it is invariant under translation by a full-rank lattice $\Lambda \subset \mathbb{R}^4$. Two configurations in $\mathbb{R}^4$ are \emph{congruent} if one is the image of the other under a Euclidean isometry of $\mathbb{R}^4$.
+
+Set $S_k = \sqrt{2}\,\mathbb{Z}^k \subset \mathbb{R}^k$ for $k \in \{1,2,3\}$, and let $D_3^* = \mathbb{Z}^3 \cup (\mathbb{Z} + \tfrac{1}{2})^3$ denote the three-dimensional body-centered cubic lattice of covolume $1/2$. Denote by $O(k)$ the $k$-dimensional orthogonal group. We study three classes of density-$1/2$ configurations in $\mathbb{R}^4$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \textbf{Simple cubic layers ($k=3$).} For arbitrary orthogonal transformations $O_j \in O(3)$ and translations $b_j \in \mathbb{R}^3$ ($j \in \mathbb{Z}$) (equivalently rotations in $SO(3)$, since $O(3)S_3 = SO(3)S_3$ by reflection invariance of $S_3$),
+\[
+  X = \bigcup_{j \in \mathbb{Z}} \Bigl((O_j S_3 + b_j) \times \{j/\sqrt{2}\}\Bigr).
+\]
+\item \textbf{Square planar layers ($k=2$).} For arbitrary orthogonal transformations $O_m \in O(2)$ and translations $b_m \in \mathbb{R}^2$ ($m \in \mathbb{Z}^2$) (equivalently rotations in $SO(2)$, since $O(2)S_2 = SO(2)S_2$),
+\[
+  X = \bigcup_{m \in \mathbb{Z}^2} \Bigl((O_m S_2 + b_m) \times \{m\}\Bigr).
+\]
+\item \textbf{Arithmetic progressions over BCC ($k=1$).} For arbitrary real translations $b_m \in \mathbb{R}$ ($m \in \sqrt{2}\,D_3^*$),
+\[
+  X = \bigcup_{m \in \sqrt{2}\,D_3^*} \Bigl((S_1 + b_m) \times \{m\}\Bigr).
+\]
+\end{enumerate}
+
+Our main theorems establish universal optimality and periodic rigidity of $D_4$ across all three fiber classes.
+
+\begin{theorem}\label{thm:gaussian}
+Let $X \subset \mathbb{R}^4$ belong to any of the three classes \textup{(1)}, \textup{(2)}, or \textup{(3)}. Then for every $a > 0$,
+\[
+  \underline{E}_a(X) \ge E_{D_4}(a).
+\]
+If $X$ is full-rank periodic, equality at a single parameter $a > 0$ forces $X$ to be congruent to $D_4$.
+\end{theorem}
+
+\begin{theorem}\label{thm:cm}
+Let $X \subset \mathbb{R}^4$ belong to any of the three classes \textup{(1)}, \textup{(2)}, or \textup{(3)}, and let $f : (0,\infty) \to [0,\infty)$ be completely monotone in squared distance, that is, $f(r) = \int_{[0,\infty)} e^{-ar}\,d\nu(a)$ for a positive Borel measure $\nu$ on $[0,\infty)$. Then
+\[
+  \underline{E}_f(X) \ge E_{D_4}(f).
+\]
+If $X$ is full-rank periodic, $\nu$ is nonzero, and $E_{D_4}(f) < \infty$, then equality forces $X$ to be congruent to $D_4$.
+\end{theorem}
+
+The unrestricted universal optimality conjecture for $D_4$ of Torquato and Stillinger~\cite{TS08}, supported numerically by Cohn, Kumar, and Sch\"urmann~\cite{CKS09}, remains open. Among full-rank Bravais lattices, optimality at every $a > 0$ was established by Luo and Wei~\cite{LuoWei26}; for arbitrary configurations at sufficiently large $a$ (low density), optimality was established in our earlier paper~\cite{GoelSteep26}. In a companion paper~\cite{GoelLayers26}, we treat universal Gaussian optimality of $D_4$ for face-centered cubic and triangular layer stacks, local geometric neighborhoods, separated defect clusters, and selected checkerboard tori, using exact finite arithmetic verifications and external inputs for several intermediate inequalities. The present paper is completely independent of~\cite{GoelLayers26} and of all prior results cited above: Theorems~\ref{thm:gaussian} and~\ref{thm:cm} resolve the three orthogonal cubic, square, and body-centered cubic fiber decompositions of $D_4$ across all $a > 0$ with a single elementary method and no computer assistance. No uniqueness is claimed for nonperiodic configurations modified on a sparse set of fibers.
+
+\paragraph{Organization}
+Section~\ref{sec:idea} outlines the common proof mechanism across the three fiber dimensions. Section~\ref{sec:setup} sets up the unified body-centered hypercubic coordinates, stationary reduction, positive definite shell correlations, periodic orbit compactness, and completely monotone transfer. Section~\ref{sec:universal} proves the unified cubic-torus shell inequalities and the exact Jacobi-product convexity bounds for one-dimensional theta functions. Sections~\ref{sec:k3}, \ref{sec:k2}, and~\ref{sec:k1} prove Theorem~\ref{thm:gaussian} for classes~(1), (2), and~(3), respectively.
+
+\section{Idea of the proof}\label{sec:idea}
+
+The starting point is an orthonormal change of coordinates in $\mathbb{R}^4$ given by normalized orthogonal roots of $D_4$, which maps $D_4$ onto the body-centered hypercubic lattice $D_4' = \sqrt{2}\,\mathbb{Z}^4 \cup \sqrt{2}(\mathbb{Z} + \tfrac{1}{2})^4$. Splitting $\mathbb{R}^4 = \mathbb{R}^k \times \mathbb{R}^{4-k}$ for $k \in \{3,2,1\}$ exhibits $D_4'$ simultaneously as all three fiber classes~(1)--(3) (up to a fixed $45^\circ$ rotation of the transverse plane when $k=2$): over each site $m$ of the transverse lattice $P_{4-k} = \sqrt{2}\,\mathbb{Z}^{4-k} \cup \sqrt{2}(\mathbb{Z} + \tfrac{1}{2})^{4-k}$, the fiber of $D_4'$ is $S_k = \sqrt{2}\,\mathbb{Z}^k$ on the even coset $\chi_{4-k}(m) = +1$ and the half-shifted copy $S_k + h_k$ on the odd coset $\chi_{4-k}(m) = -1$.
+
+To compare an arbitrary, possibly nonperiodic configuration $X$ in class~$k$ against $D_4'$, we average recentered copies of $X$ over $(\mathbb{R}^k \times P_{4-k}) \cap B_{T_j}$ along a sequence realizing $\underline{E}_a(X)$ and extract a weakly convergent stationary marked law $\mathbb{P}$. Its typical-point expectation $\mathbb{E}_*$ expresses $1 + \underline{E}_a(X)$ as a sum over transverse offsets $m \in P_{4-k}$ of $e^{-a|m|^2}\mathbb{E}_* F_k(y_m)$, where $F_k(y) = \sum_{v \in S_k} e^{-a|y-v|^2}$ is a $k$-fold product of one-dimensional theta functions. Fourier expanding $F_k(\sqrt{2}\,u)$ into nonempty shells $H_{k,d} = \{w \in \mathbb{Z}^k : |w|^2 = d\}$ yields shell correlations $C_d(m) = \mathbb{E}_*\phi_{k,d}(y_m/\sqrt{2})$. A direct averaging limit realizes each $C_d(m)$ as an inner product $\mathbb{E}\langle U_0, U_m\rangle$ of random unit vectors in $\ell^2(\mathbb{R}^k)$, so by $P_{4-k}$-stationarity and reality, $C_d$ is an even positive definite function on $P_{4-k}$ and admits an elementary Bochner representation against an even probability measure $\mu_d$ on the dual torus $\mathbb{T}_{4-k}$.
+
+In every dimension $k$, the energy excess $\Delta_k(a) = \underline{E}_a(X) - E_{D_4}(a)$ pits the favorable nearest odd-parity transverse neighbors (where $D_4'$ sits at the minimum $h_k$ of $F_k$) against possible energy gains on nonzero even-parity transverse neighbors (where $D_4'$ sits at the maximum $0$ of $F_k$). Two elementary tools control this competition across all $a > 0$:
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{Cubic-torus shell comparison (Lemma~\ref{lem:shell}).} Every higher shell deviation $1 - \phi_{k,d}(u)$ is controlled linearly by the first-shell deviation $1 - \phi_{k,1}(u)$, and for even $d$ also by $1 + \phi_{k,1}(u)$. Taking expectations links every higher even-shell correlation to the first-shell misalignment $1 + C_1(m)$.
+\item \emph{Global Jacobi convexity (Lemma~\ref{lem:jacobi}).} Rewriting Jacobi's triple product for $\theta_a(t)$ in terms of $s = \sin^2(\pi t)$ shows that $\theta_a(t)/\theta_+$ is convex in $s$ and $\theta_a(\tfrac{1}{2}+t)/\theta_-$ has nonnegative Taylor coefficients in $s$. This yields sharp global quadratic bounds for $F_k$ at both $0$ and $h_k$ directly in terms of $1 \mp \phi_{k,1}(u)$.
+\end{itemize}
+
+For large $a$, Lemma~\ref{lem:jacobi} applies directly in physical space: the nearest odd transverse neighbors dominate the even-neighbor losses (which share the same leading decay $e^{-2a}$, beaten by a linear factor of $a$ from $L_1(a)$) by a positive multiple of the fundamental nearest-neighbor misalignment ($1+C_1(1)$ for $k=3$, $1+\overline{C}_1(1)$ for $k=2$, and $1+\overline{C}_1(\mathrm{odd})$ for $k=1$). For small $a$, Poisson summation along each fiber converts $\Delta_k(a)$ into a dual-shell sum over $q = e^{-\pi^2/a}$ weighted by transverse spectral kernels on $\mathbb{T}_{4-k}$; for $k=3$ and $k=2$ these transverse kernels factor into one-dimensional theta functions controlled by Jacobi's triple product, while for $k=1$ an intermediate window ($1.6 \le a \le 1.9$, where the transverse kernel $G_3$ is expanded directly over $P_3$) bridges to three-dimensional Poisson duality between $\sqrt{2}\,D_3^*$ and the face-centered cubic lattice $D_3$, where a single-shell $\log\cosh$ concavity bound closes the range $0 < a \le 1.6$. Across all $a > 0$, $\Delta_k(a)$ dominates a strictly positive multiple of the nearest-neighbor misalignment; vanishing forces $U_{m+v} = -U_m$ almost surely on generators of $P_{4-k}$, locking (almost surely) every fiber lattice $O_m S_k$ (for $k=2,3$) and translation $b_m$ modulo $O_0 S_k$ to $D_4'$. Compactness of the translation orbit for full-rank periodic configurations then yields periodic rigidity, and Tonelli's theorem with Fatou's lemma transfers the result to all completely monotone potentials.
+
+\section{Body-centered hypercubic coordinates and stationary reduction}\label{sec:setup}
+
+\subsection{The three orthogonal fibrations of \texorpdfstring{$D_4$}{D4}}\label{subsec:fibrations}
+
+Consider the orthonormal basis of $\mathbb{R}^4$ given by the normalized orthogonal roots
+\[
+  e_1' = \tfrac{1}{\sqrt{2}}(1,1,0,0),\quad
+  e_2' = \tfrac{1}{\sqrt{2}}(1,-1,0,0),\quad
+  e_3' = \tfrac{1}{\sqrt{2}}(0,0,1,1),\quad
+  e_4' = \tfrac{1}{\sqrt{2}}(0,0,1,-1).
+\]
+For $x \in \mathbb{R}^4$, its coordinates in this basis are $y_1 = (x_1+x_2)/\sqrt{2}$, $y_2 = (x_1-x_2)/\sqrt{2}$, $y_3 = (x_3+x_4)/\sqrt{2}$, and $y_4 = (x_3-x_4)/\sqrt{2}$. Now $x_1, x_2 \in \mathbb{Z}$ if and only if both $\sqrt{2}\,y_1$ and $\sqrt{2}\,y_2$ are integers of the same parity, that is, $(y_1,y_2) \in \sqrt{2}\,\mathbb{Z}^2$ when $x_1+x_2$ is even and $(y_1,y_2) \in \sqrt{2}(\mathbb{Z}+\tfrac{1}{2})^2$ when $x_1+x_2$ is odd. The same holds for $(y_3,y_4)$ and $x_3+x_4$. Since $x \in D_4$ requires $x_1+x_2 \equiv x_3+x_4 \pmod{2}$, the image of $D_4$ in the basis $(e_1',e_2',e_3',e_4')$ is the body-centered hypercubic lattice
+\[
+  D_4' = \sqrt{2}\,\mathbb{Z}^4 \cup \sqrt{2}\bigl(\mathbb{Z} + \tfrac{1}{2}\bigr)^4.
+\]
+
+For each $k \in \{1,2,3\}$, split $\mathbb{R}^4 = \mathbb{R}^k \times \mathbb{R}^{4-k}$ into the first $k$ and last $4-k$ coordinates of $D_4'$. Put $S_k = \sqrt{2}\,\mathbb{Z}^k$, $h_k = \frac{1}{\sqrt{2}}(1,\ldots,1) \in \mathbb{R}^k$, and define the transverse lattice
+\[
+  P_{4-k} = \sqrt{2}\,\mathbb{Z}^{4-k} \cup \sqrt{2}\bigl(\mathbb{Z} + \tfrac{1}{2}\bigr)^{4-k} \subset \mathbb{R}^{4-k}
+\]
+of covolume $\operatorname{vol}(P_{4-k}) = 2^{(4-k)/2}/2 = 2^{1-k/2}$. Define the parity character $\chi_{4-k} : P_{4-k} \to \{\pm 1\}$ by $\chi_{4-k}(m) = +1$ for $m \in \sqrt{2}\,\mathbb{Z}^{4-k}$ and $\chi_{4-k}(m) = -1$ for $m \in \sqrt{2}(\mathbb{Z}+\tfrac{1}{2})^{4-k}$. Since $\sqrt{2}\,\mathbb{Z}^{4-k}$ has index two in $P_{4-k}$, $\chi_{4-k}$ is a group homomorphism. The fiber of $D_4'$ over $m \in P_{4-k}$ is $S_k$ if $\chi_{4-k}(m) = +1$ and $S_k + h_k$ if $\chi_{4-k}(m) = -1$.
+
+Comparing with classes~(1)--(3):
+\begin{itemize}[leftmargin=1.8em]
+\item For $k=3$, $P_1 = \frac{1}{\sqrt{2}}\mathbb{Z}$ with $\chi_1(j/\sqrt{2}) = (-1)^j$.
+\item For $k=2$, $P_2 = \sqrt{2}\,\mathbb{Z}^2 \cup \sqrt{2}(\mathbb{Z}+\tfrac{1}{2})^2$ has the orthonormal basis $v_1 = \frac{1}{\sqrt{2}}(1,1)$, $v_2 = \frac{1}{\sqrt{2}}(1,-1)$; hence $P_2$ is a $45^\circ$ rotation of $\mathbb{Z}^2$, and in the coordinates $m = m_1 v_1 + m_2 v_2$ we have $\chi_2(m) = (-1)^{m_1+m_2}$.
+\item For $k=1$, $P_3 = \sqrt{2}\,D_3^*$ directly, with $\chi_3(m) = +1$ on $\sqrt{2}\,\mathbb{Z}^3$ and $-1$ on $\sqrt{2}(\mathbb{Z}+\tfrac{1}{2})^3$.
+\end{itemize}
+
+Thus after a fixed rigid motion of $\mathbb{R}^{4-k}$ when $k=2$, all three classes take the unified form
+\[
+  X = \bigcup_{m \in P_{4-k}} \Bigl((O_m S_k + b_m) \times \{m\}\Bigr),
+  \qquad O_m \in O(k), \quad b_m \in \mathbb{R}^k,
+\]
+where for $k=1$ we may take $O_m = I$ since $-S_1 = S_1$. Each fiber has $k$-dimensional density $2^{-k/2}$, and $P_{4-k}$ has $(4-k)$-dimensional density $2^{k/2-1}$, so the product density is $1/2$.
+
+\subsection{Ball counts, stationary averages, and shell correlations}\label{subsec:stationary}
+
+Let $X$ belong to class $k \in \{1,2,3\}$. For each $m \in P_{4-k}$ with $|m| \le T$, the slice of $B_T$ at transverse coordinate $m$ is a $k$-ball of radius $r_m = \sqrt{T^2 - |m|^2}$. Because $S_k$ has bounded fundamental domain of volume $2^{k/2}$, the fiber count in this $k$-ball is $2^{-k/2}\omega_k r_m^k + O(1 + r_m^{k-1})$ uniformly in $O_m, b_m$, where $\omega_k$ is the volume of the unit $k$-ball. Summing over $m \in P_{4-k} \cap B_T^{4-k}$, the error sum is $O(T^{4-k} \cdot T^{k-1}) = O(T^3)$. To compare the Riemann sum $2^{-k/2}\omega_k \sum_{|m|\le T}(T^2 - |m|^2)^{k/2}$ with
+\[
+  \tfrac{1}{2}\operatorname{vol}(B_T)
+  = \operatorname{vol}(P_{4-k})^{-1} \cdot 2^{-k/2}\omega_k \int_{|y|\le T} (T^2 - |y|^2)^{k/2}\,dy,
+\]
+let $Q$ be a centered fundamental cell of $P_{4-k}$ of diameter $D$. For $k \in \{2,3\}$, the gradient of $g_T(y) = (T^2 - |y|^2)_+^{k/2}$ is $O(T^{k-1})$ everywhere, giving total discrepancy $O(T^{4-k} \cdot T^{k-1}) = O(T^3)$. For $k=1$, the bound $|\nabla g_T(y)| \le T/\sqrt{T^2 - |y|^2}$ holds on $|y| \le T - D$, and on each interior cell $m+Q$ with $|m| \le T - 2D$ the quantity $\sqrt{T^2 - |y|^2}$ is uniformly comparable across $m+Q$; integrating $|\nabla g_T(y)|$ over $|y| \le T - D$ gives an interior error of $O(T^3)$, while the $O(T^2)$ boundary cells with $T - 2D < |m| \le T + D$ each contribute $O(\sqrt{T})$, for a boundary-cell error of $O(T^{5/2})$. Thus in all three cases,
+\[
+  |X \cap B_T| = \tfrac{1}{2}\operatorname{vol}(B_T) + O(T^3) \qquad (T \to \infty).
+\]
+
+Represent each fiber $m \in P_{4-k}$ by its mark $(O_m,\, O_m^T b_m \bmod S_k)$ in the compact metric space $K_k = O(k) \times (\mathbb{R}^k/S_k)$, so $X$ defines a point in the compact product space $\Omega_k = K_k^{P_{4-k}}$. Along a sequence $T_j \to \infty$ realizing $\underline{E}_a(X)$, define a probability measure $\mathbb{P}_j$ on $\Omega_k$ by sampling $(z,m) \in (\mathbb{R}^k \times P_{4-k}) \cap B_{T_j}$ under Lebesgue measure in $z$ times counting measure in $m$ (normalized by total measure $\sim 2^{k/2-1}\operatorname{vol}(B_{T_j})$) and recentering $X$ by $(-z,-m)$ (shifting indices by $-m$ and translations by $-z$). Pass to a weakly convergent subsequence $\mathbb{P}_j \Rightarrow \mathbb{P}$. Any fixed translation $(z_0,m_0) \in \mathbb{R}^k \times P_{4-k}$ changes the sampling region $B_{T_j}$ by a symmetric difference of measure $O(T_j^3)$, so $\mathbb{P}$ is invariant under both horizontal $\mathbb{R}^k$-translations and transverse $P_{4-k}$-shifts.
+
+Define the typical-point expectation $\mathbb{E}_*$ on fiber $0$ by setting, for any bounded continuous cylinder functional $\Phi$ of the recentered mark configuration,
+\[
+  \mathbb{E}_*[\Phi]
+  = 2^{k/2}\,\mathbb{E}\sum_{x \in O_0 S_k + b_0} \psi(x)\,\Phi(\text{recentered by }(-x,0)),
+\]
+where $\psi \in C_c^1(\mathbb{R}^k)$ is nonnegative with $0 \in \operatorname{supp}\psi$ and $\int_{\mathbb{R}^k} \psi = 1$. By horizontal translation invariance of $\mathbb{P}$, $\mathbb{E}_*[\Phi]$ does not depend on $\psi$, and $\mathbb{E}_*[1] = 1$ since fiber $0$ has constant density $2^{-k/2}$. For any continuous compactly supported cutoff $\eta_R \in [0,1]$ on $\mathbb{R}^4$ equal to $1$ on $B_R$ and $0$ outside $B_{R+1}$, every point of $X \cap B_{T_j}$ at distance at least $R + 1 + \operatorname{diam}(\operatorname{supp}\psi)$ from $\partial B_{T_j}$ contributes identically in the prelimit average, while the boundary shell has $O_R(T_j^3)$ points. Letting $j \to \infty$ and then $R \to \infty$ (using uniform Gaussian summability of the tail across all configurations in the class) yields
+\begin{equation}\label{eq:energy-rep}
+  1 + \underline{E}_a(X)
+  = \sum_{m \in P_{4-k}} e^{-a|m|^2}\,\mathbb{E}_* F_k(y_m),
+  \qquad y_m = O_m^T(x - b_m) \bmod S_k,
+\end{equation}
+where
+\[
+  F_k(y) = \sum_{v \in S_k} e^{-a|y-v|^2}.
+\]
+
+For each integer $d \ge 0$ with nonempty shell $H_{k,d} = \{w \in \mathbb{Z}^k : |w|^2 = d\}$ of size $N_{k,d} = |H_{k,d}|$, set
+\[
+  \phi_{k,d}(u) = \frac{1}{N_{k,d}} \sum_{w \in H_{k,d}} e^{2\pi i w \cdot u}
+  \qquad \bigl(u \in (\mathbb{R}/\mathbb{Z})^k\bigr),
+  \qquad C_d(m) = \mathbb{E}_*\phi_{k,d}(y_m/\sqrt{2}).
+\]
+Clearly $C_d(0) = 1$, and $C_d$ is real-valued since $H_{k,d} = -H_{k,d}$. Define random unit vectors $U_m \in \ell^2(\mathbb{R}^k)$ supported on the finite set $O_m(\frac{1}{\sqrt{2}}H_{k,d})$, with entry $N_{k,d}^{-1/2} e^{2\pi i \xi \cdot b_m}$ at $\xi \in O_m(\frac{1}{\sqrt{2}}H_{k,d})$ and $0$ elsewhere. We verify that
+\begin{equation}\label{eq:inner-prod}
+  C_d(m) = \mathbb{E}\langle U_0, U_m \rangle_{\ell^2(\mathbb{R}^k)}.
+\end{equation}
+Indeed, replace $\psi$ in the definition of $\mathbb{E}_*$ by $\psi_R(x) = R^{-k}\psi(x/R)$ and let $R \to \infty$. Writing
+\[
+  \phi_{k,d}(y_m/\sqrt{2})
+  = N_{k,d}^{-1} \sum_{\xi \in O_m(\frac{1}{\sqrt{2}}H_{k,d})} e^{2\pi i \xi \cdot (x - b_m)},
+\]
+for each fixed realization and each $\xi \in O_m(\frac{1}{\sqrt{2}}H_{k,d})$ we have
+\[
+  2^{k/2} \sum_{x \in O_0 S_k + b_0} \psi_R(x)\,e^{2\pi i \xi \cdot x}
+  \xrightarrow{R\to\infty}
+  \begin{cases}
+    e^{2\pi i \xi \cdot b_0} & \text{if }\xi \in O_0 S_k^*,\\
+    0 & \text{otherwise.}
+  \end{cases}
+\]
+When $\xi \notin O_0 S_k^*$, shifting the sum by a vector $v \in O_0 S_k$ with $e^{2\pi i \xi \cdot v} \ne 1$ multiplies the limit by that phase while changing $\psi_R$ by $O(R^{-1})$ (since $\psi \in C_c^1(\mathbb{R}^k)$); when $\xi \in O_0 S_k^*$, the phase is identically $e^{2\pi i \xi \cdot b_0}$ and the Riemann sum tends to $\int_{\mathbb{R}^k}\psi = 1$. Since $|\xi|^2 = d/2$ for every $\xi \in O_m(\frac{1}{\sqrt{2}}H_{k,d})$, membership $\xi \in O_0 S_k^* = O_0(\frac{1}{\sqrt{2}}\mathbb{Z}^k)$ is equivalent to $\xi \in O_0(\frac{1}{\sqrt{2}}H_{k,d})$. Dominated convergence (using the uniform lattice count bound for $S_k$) gives~\eqref{eq:inner-prod}.
+
+By $P_{4-k}$-stationarity of $\mathbb{P}$ and reality of $C_d$, equation~\eqref{eq:inner-prod} yields
+\[
+  C_d(-m) = \mathbb{E}\langle U_0, U_{-m} \rangle = \mathbb{E}\langle U_m, U_0 \rangle = \overline{C_d(m)} = C_d(m),
+\]
+so $C_d$ is even. Moreover, for every finite subset $F \subset P_{4-k}$ and complex coefficients $(c_m)_{m \in F}$,
+\[
+  \sum_{m,m' \in F} c_m \overline{c_{m'}}\, C_d(m - m')
+  = \mathbb{E}\Bigl\|\sum_{m \in F} c_m U_m\Bigr\|_{\ell^2(\mathbb{R}^k)}^2
+  \ge 0.
+\]
+Thus $C_d$ is an even positive definite function on $P_{4-k}$ with $C_d(0) = 1$. By Bochner's theorem on the lattice $P_{4-k}$ (proved elementarily by taking weak limits of the nonnegative probability densities $M^{-(4-k)}\mathbb{E}\|\sum_{m \in B_M} U_m e^{2\pi i m \cdot \xi}\|^2$ over expanding coordinate boxes $B_M \subset P_{4-k}$ against normalized Haar measure on $\mathbb{T}_{4-k} = \mathbb{R}^{4-k}/P_{4-k}^*$), there is an even Borel probability measure $\mu_d$ on $\mathbb{T}_{4-k}$ such that
+\begin{equation}\label{eq:bochner}
+  C_d(m) = \int_{\mathbb{T}_{4-k}} \cos(2\pi m \cdot \xi)\,d\mu_d(\xi)
+  \qquad (m \in P_{4-k}).
+\end{equation}
+
+\subsection{Periodic uniqueness and completely monotone potentials}\label{subsec:periodic-cm}
+
+We record here the common deduction of periodic rigidity and Theorem~\ref{thm:cm} from the single-parameter estimates proved in Sections~\ref{sec:k3}--\ref{sec:k1}.
+
+Suppose $X$ is invariant under a full-rank lattice $\Lambda \subset \mathbb{R}^4$. Every $(w,t) \in \Lambda$ maps the transverse projection $P_{4-k}$ of $X$ onto itself, so $t \in P_{4-k}$, and thus $\Lambda \subset \mathbb{R}^k \times P_{4-k}$. Since $\Lambda_0 = \Lambda \cap (\mathbb{R}^k \times \{0\})$ is discrete in $\mathbb{R}^k$ of rank at most $k$, while the projection $\pi_{4-k}(\Lambda) \subset P_{4-k}$ is discrete of rank at most $4-k$ and $\operatorname{rank}(\Lambda_0) + \operatorname{rank}(\pi_{4-k}(\Lambda)) = \operatorname{rank}(\Lambda) = 4$, we necessarily have $\operatorname{rank}(\Lambda_0) = k$ and $\operatorname{rank}(\pi_{4-k}(\Lambda)) = 4-k$. Hence $(\mathbb{R}^k \times P_{4-k})/\Lambda$ is compact. After passing to the quotient by the finite symmetry group $\operatorname{Aut}(S_k)$ on each fiber (so each fiber is represented by its actual point set $O_m S_k + b_m$), every recentered translate of $X$ lies in a single compact orbit of translates of $X$. Consequently every realization in the support of the limiting law $\mathbb{P}$ is a translate of $X$. Whenever equality in Theorem~\ref{thm:gaussian} forces $\mathbb{P}$-almost every realization to be congruent to $D_4$, it follows that $X$ itself is congruent to $D_4$.
+
+For Theorem~\ref{thm:cm}, let $f(r) = \int_{[0,\infty)} e^{-ar}\,d\nu(a)$. If $\nu(\{0\}) > 0$, both $\underline{E}_f(X)$ and $E_{D_4}(f)$ are infinite since $X$ is infinite. Assume therefore $\nu(\{0\}) = 0$. Along a sequence $T_j \to \infty$ realizing $\underline{E}_f(X)$, Tonelli's theorem on each finite ball $B_{T_j}$ followed by Fatou's lemma and Theorem~\ref{thm:gaussian} gives
+\begin{align*}
+  \underline{E}_f(X)
+  &= \lim_{j\to\infty} \int_{(0,\infty)} E_a(X \cap B_{T_j})\,d\nu(a) \\
+  &\ge \int_{(0,\infty)} \underline{E}_a(X)\,d\nu(a)
+  \ge \int_{(0,\infty)} E_{D_4}(a)\,d\nu(a) = E_{D_4}(f),
+\end{align*}
+where $E_a(X \cap B_T) = |X \cap B_T|^{-1} \sum_{x \ne y \in X \cap B_T} e^{-a|x-y|^2}$. If $X$ is full-rank periodic, $\nu \ne 0$, and $\underline{E}_f(X) = E_{D_4}(f) < \infty$, then $\underline{E}_a(X) = E_{D_4}(a)$ for $\nu$-almost every $a > 0$; picking any such $a > 0$ forces $X$ to be congruent to $D_4$ by Theorem~\ref{thm:gaussian}.
+
+\section{Universal cubic-layer inequalities}\label{sec:universal}
+
+Fix $k \in \{1,2,3\}$ and $a > 0$, and put $b = \pi^2/a$ and $q = e^{-b} = e^{-\pi^2/a} \in (0,1)$. For $u \in (\mathbb{R}/\mathbb{Z})^k$, write $F_k(\sqrt{2}\,u) = \prod_{i=1}^k \theta_a(u_i)$, where
+\[
+  \theta_a(t) = \sum_{m \in \mathbb{Z}} e^{-2a(t-m)^2},
+  \qquad \theta_+ = \theta_a(0),
+  \qquad \theta_- = \theta_a(\tfrac{1}{2}).
+\]
+One-dimensional Poisson summation gives $\theta_a(t) = \sqrt{\frac{\pi}{2a}} \sum_{m \in \mathbb{Z}} q^{m^2/2} e^{2\pi i m t}$, and taking the $k$-fold product yields
+\begin{equation}\label{eq:Fk-fourier}
+  F_k(\sqrt{2}\,u) = 2^{-k/2} \Bigl(\frac{\pi}{a}\Bigr)^{k/2}
+  \sum_{d \ge 0} N_{k,d}\, q^{d/2} \phi_{k,d}(u).
+\end{equation}
+For every $w \in H_{k,d}$, we have $w_1 + \cdots + w_k \equiv w_1^2 + \cdots + w_k^2 = d \pmod{2}$, so at $h_k/\sqrt{2} = (\tfrac{1}{2},\ldots,\tfrac{1}{2})$ every shell takes the uniform sign
+\[
+  \phi_{k,d}(h_k/\sqrt{2}) = (-1)^d.
+\]
+Note also that $\phi_{k,1}(u) = \frac{1}{k}\sum_{i=1}^k \cos(2\pi u_i) \in [-1,1]$.
+
+\subsection{Exact shell comparison on \texorpdfstring{$(\mathbb{R}/\mathbb{Z})^k$}{(R/Z)\^{}k}}
+
+\begin{lemma}\label{lem:shell}
+For every $u \in (\mathbb{R}/\mathbb{Z})^k$ and every $d \ge 1$ with $N_{k,d} > 0$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+\item $1 - \phi_{k,d}(u) \le d\bigl(1 - \phi_{k,1}(u)\bigr)$.
+\item If $d$ is even, $1 - \phi_{k,d}(u) \le d\bigl(1 + \phi_{k,1}(u)\bigr)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For any $a_1,\ldots,a_k \in [-1,1]$, induction on $k$ gives
+\[
+  1 - \prod_{i=1}^k a_i
+  = (1 - a_1) + a_1 \Bigl(1 - \prod_{i=2}^k a_i\Bigr)
+  \le (1 - a_1) + \Bigl(1 - \prod_{i=2}^k a_i\Bigr)
+  \le \sum_{i=1}^k (1 - a_i).
+\]
+For each $w \in H_{k,d}$, averaging $e^{2\pi i w \cdot u}$ over sign flips of the coordinates of $w$ produces $\prod_{i=1}^k \cos(2\pi w_i u_i)$. Applying the product inequality and $1 - \cos(2\pi w_i u_i) = 2\sin^2(\pi w_i u_i) \le 2w_i^2 \sin^2(\pi u_i) = w_i^2(1 - \cos(2\pi u_i))$ gives
+\[
+  1 - \prod_{i=1}^k \cos(2\pi w_i u_i) \le \sum_{i=1}^k w_i^2 \bigl(1 - \cos(2\pi u_i)\bigr).
+\]
+Averaging over all $w \in H_{k,d}$ (using coordinate permutation symmetry, so the shell average of $w_i^2$ is $d/k$ for each $i$) proves~(1). For even $d$, write $u_i = \tfrac{1}{2} + t_i$. Since $\sum_i w_i$ is even for every $w \in H_{k,d}$, we have $\phi_{k,d}(u) = \phi_{k,d}(t)$ while $\phi_{k,1}(t) = -\phi_{k,1}(u)$. Applying~(1) to $t$ gives~(2).
+\end{proof}
+
+Taking $\mathbb{E}_*$ of Lemma~\ref{lem:shell}(2) at $u = y_m/\sqrt{2}$ yields, for every even $d \ge 2$ with $N_{k,d} > 0$ and every $m \in P_{4-k}$,
+\begin{equation}\label{eq:even-shell}
+  1 - C_d(m) \le d\bigl(1 + C_1(m)\bigr).
+\end{equation}
+
+\subsection{Global Jacobi convexity for \texorpdfstring{$\theta_a$}{theta\_a} and \texorpdfstring{$F_k$}{Fk}}
+
+\begin{lemma}\label{lem:jacobi}
+For every $a > 0$ and every $t \in \mathbb{R}$,
+\[
+  \theta_a(\tfrac{1}{2} + t) \ge \theta_- + L_1(a)\sin^2(\pi t),
+  \qquad
+  \theta_+ - \theta_a(t) \le U_1(a)\sin^2(\pi t),
+\]
+where $L_1(a) = \theta_a''(\tfrac{1}{2})/(2\pi^2) > 0$ and $U_1(a) = -\theta_a''(0)/(2\pi^2) > 0$. In particular, for $a \ge 1$,
+\[
+  L_1(a) > \frac{4a(a-1)}{\pi^2} e^{-a/2},
+  \qquad
+  U_1(a) < \frac{2a}{\pi^2}.
+\]
+Consequently, for every $k \in \{1,2,3\}$, $a \ge 1$, and $u \in (\mathbb{R}/\mathbb{Z})^k$,
+\begin{equation}\label{eq:Fk-bounds}
+\begin{aligned}
+  F_k(\sqrt{2}\,u) - F_k(h_k) &\ge \frac{k}{2}\theta_-^{k-1} L_1(a)\bigl(1 + \phi_{k,1}(u)\bigr), \\
+  F_k(0) - F_k(\sqrt{2}\,u) &\le \frac{k}{2}\theta_+^{k-1} U_1(a)\bigl(1 - \phi_{k,1}(u)\bigr).
+\end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $p = q^{1/2} = e^{-\pi^2/(2a)} \in (0,1)$ and $s = \sin^2(\pi t) \in [0,1]$, so $\cos(2\pi t) = 1 - 2s$. By Jacobi's triple product applied to the Fourier expansion $\theta_a(t) = \sqrt{\frac{\pi}{2a}}\sum_{m \in \mathbb{Z}} p^{m^2} e^{2\pi i m t}$,
+\[
+  \theta_a(t) = \sqrt{\frac{\pi}{2a}} \prod_{n=1}^\infty (1 - p^{2n})
+  \prod_{n=1}^\infty \bigl(1 + 2p^{2n-1}\cos(2\pi t) + p^{4n-2}\bigr).
+\]
+Dividing by $\theta_+ = \theta_a(0)$ and substituting $\cos(2\pi t) = 1 - 2s$ gives
+\[
+  \frac{\theta_a(t)}{\theta_+} = P(s) := \prod_{n=1}^\infty (1 - d_n s),
+  \qquad d_n = \frac{4p^{2n-1}}{(1 + p^{2n-1})^2} \in (0,1).
+\]
+Since $\sum d_n < \infty$, $P$ is smooth and positive on $[0,1]$, with
+\[
+  P'(s) = -P(s)\sum_{n=1}^\infty \frac{d_n}{1 - d_n s} < 0,
+  \qquad
+  P''(s) = P(s)\sum_{m \ne n} \frac{d_m d_n}{(1 - d_m s)(1 - d_n s)} > 0.
+\]
+Thus $P$ is strictly convex on $[0,1]$, so $P(s) \ge 1 + P'(0)s$. Matching the $t^2$ Taylor coefficient at $t=0$ (using $s = \pi^2 t^2 + O(t^4)$) gives $-\theta_+ P'(0) = -\theta_a''(0)/(2\pi^2) = U_1(a)$, proving the upper bound.
+
+Similarly, replacing $t$ by $\tfrac{1}{2} + t$ replaces $\cos(2\pi t)$ by $-1 + 2s$, so
+\[
+  \frac{\theta_a(\tfrac{1}{2} + t)}{\theta_-} = Q(s) := \prod_{n=1}^\infty (1 + c_n s),
+  \qquad c_n = \frac{4p^{2n-1}}{(1 - p^{2n-1})^2} > 0.
+\]
+Every coefficient in the power series of $Q(s)$ is positive, so $Q(s) \ge 1 + Q'(0)s$ on $[0,1]$. Matching the $t^2$ coefficient at $t=0$ yields $\theta_- Q'(0) = \theta_a''(\tfrac{1}{2})/(2\pi^2) = L_1(a)$, proving the lower bound.
+
+Differentiating the physical series $\theta_a(t) = \sum_{m \in \mathbb{Z}} e^{-2a(t-m)^2}$ twice gives
+\begin{align*}
+  \theta_a''(\tfrac{1}{2}) &= 8a \sum_{n=0}^\infty \bigl(a(2n+1)^2 - 1\bigr) e^{-a(2n+1)^2/2}, \\
+  -\theta_a''(0) &= 4a - 8a \sum_{m=1}^\infty (4am^2 - 1) e^{-2am^2}.
+\end{align*}
+For $a \ge 1$, every term in the first sum is nonnegative and the $n \ge 1$ terms are strictly positive, leaving $\theta_a''(\tfrac{1}{2}) > 8a(a-1)e^{-a/2}$, while every term in the second sum is strictly positive, leaving $-\theta_a''(0) < 4a$.
+
+For~\eqref{eq:Fk-bounds}, write $u_i = \tfrac{1}{2} + t_i$. Since $\theta_a(\tfrac{1}{2} + t_i) \ge \theta_- + L_1(a)\sin^2(\pi t_i)$ with both summands nonnegative, expanding the $k$-fold product gives
+\[
+  F_k(\sqrt{2}\,u) - \theta_-^k
+  \ge \theta_-^{k-1} L_1(a) \sum_{i=1}^k \sin^2(\pi t_i)
+  = \frac{k}{2} \theta_-^{k-1} L_1(a)\bigl(1 + \phi_{k,1}(u)\bigr),
+\]
+using $2\sin^2(\pi t_i) = 1 - \cos(2\pi t_i) = 1 + \cos(2\pi u_i)$. Likewise, since $0 < \theta_a(u_i) \le \theta_+$, telescoping $\theta_+^k - \prod_{i=1}^k \theta_a(u_i)$ gives
+\[
+  F_k(0) - F_k(\sqrt{2}\,u)
+  \le \theta_+^{k-1} \sum_{i=1}^k \bigl(\theta_+ - \theta_a(u_i)\bigr)
+  \le \frac{k}{2} \theta_+^{k-1} U_1(a)\bigl(1 - \phi_{k,1}(u)\bigr). \qedhere
+\]
+\end{proof}
+
+\subsection{Elementary series bounds}\label{subsec:series}
+
+For $x \in (0,1)$, define the even and odd one-dimensional theta sums
+\[
+  s_+(x) = \sum_{j \in 2\mathbb{Z}} x^{j^2},\quad
+  s_-(x) = \sum_{j \in 2\mathbb{Z}+1} x^{j^2},\quad
+  t_+(x) = \sum_{j \in 2\mathbb{Z}} j^2 x^{j^2},\quad
+  t_-(x) = \sum_{j \in 2\mathbb{Z}+1} j^2 x^{j^2},
+\]
+and put $s(x) = s_+(x) + s_-(x)$ and $t(x) = t_+(x) + t_-(x)$. Writing $\sum_{w \in \mathbb{Z}^k} |w|^2 x^{|w|^2} = k\, t(x) s(x)^{k-1}$ and extracting the even part $\frac{1}{2}(f(x) + f(-x))$ yields the exact identities
+\begin{align*}
+  \sum_{\substack{w \in \mathbb{Z}^3 \\ |w|^2\text{ even}}} |w|^2 x^{|w|^2}
+  &= 3t_+(x)\bigl(s_+(x)^2 + s_-(x)^2\bigr) + 6t_-(x)s_+(x)s_-(x), \\
+  \sum_{\substack{w \in \mathbb{Z}^2 \\ |w|^2\text{ even}}} |w|^2 x^{|w|^2}
+  &= 2t_+(x)s_+(x) + 2t_-(x)s_-(x).
+\end{align*}
+By geometric-series majorization of consecutive terms, for every $x \in (0,1/2)$,
+\begin{equation}\label{eq:series-bounds}
+\begin{aligned}
+  s_+(x) &\le 1 + \frac{2x^4}{1 - x^{12}}, &\qquad
+  s_-(x) &\le \frac{2x}{1 - x^8},\\
+  t_+(x) &\le \frac{8x^4}{1 - 4x^{12}}, &\qquad
+  t_-(x) &\le \frac{2x}{1 - 9x^8}.
+\end{aligned}
+\end{equation}
+Indeed, for $n \ge 1$ we have $(2n+2)^2 - (2n)^2 \ge 12$ and $((2n+2)/(2n))^2 \le 4$, while $(2n+1)^2 - (2n-1)^2 \ge 8$ and $((2n+1)/(2n-1))^2 \le 9$.
+
+\section{Simple cubic three-dimensional layers (\texorpdfstring{$k=3$}{k=3})}\label{sec:k3}
+
+Here $P_1 = \frac{1}{\sqrt{2}}\mathbb{Z}$ and $\chi_1(j/\sqrt{2}) = (-1)^j$. Write $C_d(j)$ for $C_d(j/\sqrt{2})$ ($j \in \mathbb{Z}$). By~\eqref{eq:energy-rep}, the energy excess over $D_4$ is
+\[
+  \Delta_3(a) := \underline{E}_a(X) - E_{D_4}(a)
+  = \sum_{j \in \mathbb{Z}} e^{-aj^2/2}\,\mathbb{E}_*\bigl[F_3(y_j) - F_3(j h_3)\bigr].
+\]
+
+\subsection{Small parameters: \texorpdfstring{$0 < a \le 2.8$}{0 < a <= 2.8}}
+
+By~\eqref{eq:Fk-fourier} and~\eqref{eq:bochner},
+\[
+  \Delta_3(a) = \frac{1}{2\sqrt{2}}\Bigl(\frac{\pi}{a}\Bigr)^{3/2}
+  \sum_{d \ge 1} N_{3,d}\, q^{d/2}
+  \int_{-\pi}^{\pi} \bigl(g(\cos\theta) - g((-1)^d)\bigr)\,d\mu_d(\theta),
+\]
+where
+\[
+  g(\cos\theta) = \sum_{j \in \mathbb{Z}} e^{-aj^2/2}\cos(j\theta)
+  = \prod_{n=1}^\infty (1 - e^{-an})
+    \prod_{n=1}^\infty \bigl(1 + 2e^{-a(n-1/2)}\cos\theta + e^{-a(2n-1)}\bigr)
+\]
+by Jacobi's triple product. Viewed as a function of $x = \cos\theta \in [-1,1]$, $g(x)$ is strictly positive, strictly increasing, and strictly convex, with derivatives given by locally uniform convergence. Therefore:
+\begin{itemize}[leftmargin=1.8em]
+\item For every odd $d$, $g(\cos\theta) - g(-1) \ge g'(-1)(1 + \cos\theta) \ge 0$. Keeping $d=1$ ($N_{3,1} = 6$) and dropping all odd $d \ge 3$ gives a lower bound $6q^{1/2}g'(-1)(1 + C_1(1))$.
+\item For every even $d \ge 2$, $g(1) - g(\cos\theta) \le g'(1)(1 - \cos\theta)$, whose integral against $\mu_d$ is $g'(1)(1 - C_d(1)) \le d\, g'(1)(1 + C_1(1))$ by~\eqref{eq:even-shell}.
+\end{itemize}
+
+Combining both signs yields
+\[
+  \Delta_3(a) \ge \frac{1}{2\sqrt{2}}\Bigl(\frac{\pi}{a}\Bigr)^{3/2}
+  g'(1)\bigl(1 + C_1(1)\bigr)
+  \Biggl(6q^{1/2}\frac{g'(-1)}{g'(1)}
+  - \sum_{\substack{w \in \mathbb{Z}^3 \\ |w|^2\text{ even}}} |w|^2 q^{|w|^2/2}\Biggr).
+\]
+
+By one-dimensional Poisson summation, $g(\cos\theta) = \sqrt{\frac{2\pi}{a}}\sum_{l \in \mathbb{Z}} e^{-2b(l + \theta/(2\pi))^2}$. Setting $f(\theta) = g(\cos\theta)$, we have $g'(1) = -f''(0)$ and $g'(-1) = f''(\pi)$, so termwise differentiation gives
+\begin{align*}
+  g'(1) &= \sqrt{\frac{2\pi}{a}}\,\frac{b}{\pi^2}\sum_{l \in \mathbb{Z}} (1 - 4bl^2) q^{2l^2}, \\
+  g'(-1) &= \sqrt{\frac{2\pi}{a}}\,\frac{b}{\pi^2}\sum_{l \in \mathbb{Z}+1/2} (4bl^2 - 1) q^{2l^2}.
+\end{align*}
+Since $a \le 2.8$, we have $b = \pi^2/a > 3.524$ and $q = e^{-b} < 0.0295$. Every $l \ne 0$ term in the first sum is negative, so the first sum is positive (since $g'(1) > 0$) and strictly less than $1$. Every term in the second sum is positive, and retaining $l = \pm\tfrac{1}{2}$ gives at least $2(b-1)q^{1/2}$. Thus
+\[
+  6q^{1/2}\frac{g'(-1)}{g'(1)} > 12(b-1)q > 30.28\,q.
+\]
+On the other hand, setting $x = q^{1/2} < 0.172$ in~\eqref{eq:series-bounds} gives $s_+(x) < 1.0018$, $s_-(x) < 2.00001 x$, $t_+(x) < 8.001 x^4 = 8.001 q^2$, and $t_-(x) < 2.00002 x$, whence
+\begin{align*}
+  \sum_{\substack{w \in \mathbb{Z}^3 \\ |w|^2\text{ even}}} |w|^2 q^{|w|^2/2}
+  &= 3t_+(x)\bigl(s_+(x)^2 + s_-(x)^2\bigr) + 6t_-(x)s_+(x)s_-(x) \\
+  &< 27.1\,q^2 + 24.05\,q < 24.85\,q.
+\end{align*}
+Therefore $\Delta_3(a) \ge \kappa_3(a)(1 + C_1(1))$ with $\kappa_3(a) > 0$ for all $0 < a \le 2.8$.
+
+\subsection{Large parameters: \texorpdfstring{$a \ge 2.0$}{a >= 2.0}}
+
+Apply Lemma~\ref{lem:jacobi} with $k=3$ directly to each layer in $\Delta_3(a)$:
+\begin{itemize}[leftmargin=1.8em]
+\item For odd $j$, $F_3(y_j) - F_3(h_3) \ge 0$ everywhere, and at $j = \pm 1$ (weight $e^{-a/2}$) we have by~\eqref{eq:Fk-bounds} and $\theta_- > 2e^{-a/2}$,
+\[
+  \mathbb{E}_*\bigl[F_3(y_{\pm 1}) - F_3(h_3)\bigr]
+  \ge \frac{3}{2}\theta_-^2 L_1(a)\bigl(1 + C_1(1)\bigr)
+  > \frac{24a(a-1)}{\pi^2} e^{-3a/2}\bigl(1 + C_1(1)\bigr).
+\]
+\item For every nonzero even $j = 2r$ ($r \ge 1$), by~\eqref{eq:Fk-bounds} and~\eqref{eq:bochner},
+\[
+  \mathbb{E}_*\bigl[F_3(0) - F_3(y_{2r})\bigr]
+  \le \frac{3}{2}\theta_+^2 U_1(a)\bigl(1 - C_1(2r)\bigr)
+  < \frac{3a}{\pi^2}\theta_+^2\bigl(1 - C_1(2r)\bigr).
+\]
+\end{itemize}
+For every $\theta \in [-\pi,\pi]$, we have
+\[
+  1 - \cos(2r\theta)
+  = 2\sin^2\bigl(r(\theta-\pi)\bigr)
+  = 2\sin^2\Bigl(2r \cdot \frac{\theta-\pi}{2}\Bigr)
+  \le 8r^2\sin^2\Bigl(\frac{\theta-\pi}{2}\Bigr)
+  = 4r^2(1 + \cos\theta).
+\]
+Integrating against $\mu_1$ gives $1 - C_1(2r) \le 4r^2(1 + C_1(1))$.
+
+Summing $j = \pm 1$ and all even $j = \pm 2r$ ($r \ge 1$) yields
+\[
+  \Delta_3(a) \ge \frac{24a}{\pi^2} e^{-2a}\bigl(1 + C_1(1)\bigr)
+  \Biggl(2(a-1) - \theta_+^2 \sum_{r=1}^\infty r^2 e^{-2a(r^2-1)}\Biggr).
+\]
+For $a \ge 2.0$, we have $\theta_+ = 1 + 2\sum_{m \ge 1} e^{-2am^2} \le 1 + 2e^{-4}/(1 - e^{-12}) < 1.037$, so $\theta_+^2 < 1.076$, while (since $(r+1)^2/r^2 \le 9/4$ and $(r+1)^2 - r^2 \ge 5$ for $r \ge 2$)
+\[
+  \sum_{r=1}^\infty r^2 e^{-2a(r^2-1)}
+  \le 1 + \frac{4e^{-12}}{1 - \tfrac{9}{4}e^{-20}} < 1.0001.
+\]
+Since $2(a-1) \ge 2.0 > 1.077$, we obtain $\Delta_3(a) \ge \kappa_3(a)(1 + C_1(1))$ with $\kappa_3(a) > 0$ for all $a \ge 2.0$. Together with the small-parameter range, this covers every $a > 0$.
+
+\subsection{Equality and rigidity}
+
+If $\Delta_3(a) = 0$ for some $a > 0$, then $C_1(1) = \mathbb{E}\langle U_0, U_1 \rangle = -1$. Since $\|U_0\| = \|U_1\| = 1$, Cauchy--Schwarz forces $U_1 = -U_0$ almost surely. By stationarity, $U_{j+1} = -U_j$ almost surely for every $j \in \mathbb{Z}$. Equal supports of $U_j$ and $U_{j+1}$ give $O_{j+1}(\frac{1}{\sqrt{2}}H_{3,1}) = O_j(\frac{1}{\sqrt{2}}H_{3,1})$; since $H_{3,1} = \{\pm e_1, \pm e_2, \pm e_3\}$ generates $\mathbb{Z}^3$, the lattices $O_j S_3$ coincide for all $j$, so $O_j S_3 = O_0 S_3$. Comparing the entries at every $\xi = \pm \frac{1}{\sqrt{2}} O_0 e_i$ ($i = 1,2,3$) gives $e^{2\pi i \xi \cdot (b_{j+1} - b_j)} = -1$, meaning every coordinate of $O_0^T(b_{j+1} - b_j)/\sqrt{2}$ lies in $\mathbb{Z} + \tfrac{1}{2}$, that is, $b_{j+1} - b_j \equiv O_0 h_3 \pmod{O_0 S_3}$. Hence every realization in the support of $\mathbb{P}$ is a rigid copy of $D_4'$ (thus of $D_4$). By Section~\ref{subsec:periodic-cm}, periodic equality forces $X$ to be congruent to $D_4$.
+
+\section{Square planar layers over the square lattice (\texorpdfstring{$k=2$}{k=2})}\label{sec:k2}
+
+After the $45^\circ$ rotation of Section~\ref{subsec:fibrations}, $P_2 = \mathbb{Z}^2$ with $\chi_2(m_1, m_2) = (-1)^{m_1 + m_2}$. Write
+\[
+  \overline{C}_d(1) = \frac{1}{4}\sum_{|m|=1} C_d(m)
+  = \int_{[-\pi,\pi]^2} \frac{\cos\theta_1 + \cos\theta_2}{2}\,d\mu_d(\theta).
+\]
+By~\eqref{eq:energy-rep},
+\[
+  \Delta_2(a) := \underline{E}_a(X) - E_{D_4}(a)
+  = \sum_{m \in \mathbb{Z}^2} e^{-a|m|^2}\,\mathbb{E}_*\bigl[F_2(y_m) - F_2((m_1+m_2)h_2)\bigr].
+\]
+
+\subsection{Small parameters: \texorpdfstring{$0 < a \le 2.8$}{0 < a <= 2.8}}
+
+By~\eqref{eq:Fk-fourier} and~\eqref{eq:bochner},
+\[
+  \Delta_2(a) = \frac{\pi}{2a}\sum_{d \ge 1} N_{2,d}\, q^{d/2}
+  \int_{[-\pi,\pi]^2} \Bigl(G_2(\theta_1,\theta_2)
+  - G_2\bigl(\tfrac{1-(-1)^d}{2}\pi, \tfrac{1-(-1)^d}{2}\pi\bigr)\Bigr)\,d\mu_d(\theta),
+\]
+where the transverse kernel factors (by oddness of sine) as
+\[
+  G_2(\theta_1,\theta_2)
+  = \sum_{m \in \mathbb{Z}^2} e^{-a(m_1^2 + m_2^2)} \cos(m_1\theta_1 + m_2\theta_2)
+  = g_1(\cos\theta_1)\, g_1(\cos\theta_2),
+\]
+with $g_1(\cos\theta) = \sum_{n \in \mathbb{Z}} e^{-an^2}\cos(n\theta)$. By Jacobi's triple product, $g_1(x)$ is strictly positive, strictly increasing, and strictly convex on $[-1,1]$. Hence for all $x_1, x_2 \in [-1,1]$:
+\begin{itemize}[leftmargin=1.8em]
+\item Since $g_1(x_i) \ge g_1(-1) + g_1'(-1)(1 + x_i)$ with both summands nonnegative,
+\[
+  g_1(x_1)g_1(x_2) - g_1(-1)^2 \ge g_1(-1)g_1'(-1)\bigl((1+x_1) + (1+x_2)\bigr) \ge 0.
+\]
+\item Since $0 < g_1(x_i) \le g_1(1)$ and $g_1(1) - g_1(x_i) \le g_1'(1)(1 - x_i)$,
+\[
+  g_1(1)^2 - g_1(x_1)g_1(x_2) \le g_1(1)g_1'(1)\bigl((1-x_1) + (1-x_2)\bigr).
+\]
+\end{itemize}
+
+Integrating against $\mu_d$, keeping $d=1$ ($N_{2,1} = 4$) among odd shells, and applying~\eqref{eq:even-shell} averaged over $|m|=1$ to every even shell gives
+\[
+  \Delta_2(a) \ge \frac{\pi}{a}\, g_1(1)g_1'(1)\bigl(1 + \overline{C}_1(1)\bigr)
+  \Biggl(4q^{1/2}\frac{g_1(-1)g_1'(-1)}{g_1(1)g_1'(1)}
+  - \sum_{\substack{w \in \mathbb{Z}^2 \\ |w|^2\text{ even}}} |w|^2 q^{|w|^2/2}\Biggr).
+\]
+
+Poisson summation gives $g_1(\cos\theta) = \sqrt{\frac{\pi}{a}} \sum_{l \in \mathbb{Z}} e^{-b(l + \theta/(2\pi))^2}$, hence
+\begin{align*}
+  g_1(1) &= \sqrt{\frac{\pi}{a}}\sum_{l \in \mathbb{Z}} q^{l^2}, &
+  g_1(-1) &= \sqrt{\frac{\pi}{a}}\sum_{l \in \mathbb{Z}+1/2} q^{l^2}, \\
+  g_1'(1) &= \sqrt{\frac{\pi}{a}}\,\frac{b}{2\pi^2}\sum_{l \in \mathbb{Z}} (1 - 2bl^2)q^{l^2}, &
+  g_1'(-1) &= \sqrt{\frac{\pi}{a}}\,\frac{b}{2\pi^2}\sum_{l \in \mathbb{Z}+1/2} (2bl^2 - 1)q^{l^2}.
+\end{align*}
+For $a \le 2.8$, we have $b > 3.524$ and $q < 0.0295$. Thus:
+\begin{itemize}[leftmargin=1.8em]
+\item $g_1(-1) > \sqrt{\pi/a}\cdot 2q^{1/4}$ (retaining $l = \pm\tfrac{1}{2}$),
+\item $g_1(1) < \sqrt{\pi/a}\,(1 + 2q/(1-q)) < 1.061\sqrt{\pi/a}$,
+\item $0 < \sum_{l \in \mathbb{Z}} (1 - 2bl^2)q^{l^2} < 1$,
+\item $\sum_{l \in \mathbb{Z}+1/2} (2bl^2 - 1)q^{l^2} > 2(\frac{b}{2} - 1)q^{1/4} = (b-2)q^{1/4}$ (all terms positive).
+\end{itemize}
+
+Consequently,
+\[
+  4q^{1/2}\frac{g_1(-1)g_1'(-1)}{g_1(1)g_1'(1)} > \frac{8(b-2)}{1.061}\,q > 11.49\,q.
+\]
+Meanwhile, with $x = q^{1/2} < 0.172$, \eqref{eq:series-bounds} gives
+\[
+  \sum_{\substack{w \in \mathbb{Z}^2 \\ |w|^2\text{ even}}} |w|^2 q^{|w|^2/2}
+  = 2t_+(x)s_+(x) + 2t_-(x)s_-(x) < 16.05\,q^2 + 8.01\,q < 8.50\,q.
+\]
+Thus $\Delta_2(a) \ge \kappa_2(a)(1 + \overline{C}_1(1))$ with $\kappa_2(a) > 0$ for all $0 < a \le 2.8$.
+
+\subsection{Large parameters: \texorpdfstring{$a \ge 2.5$}{a >= 2.5}}
+
+Apply Lemma~\ref{lem:jacobi} with $k=2$ directly in $\Delta_2(a)$:
+\begin{itemize}[leftmargin=1.8em]
+\item For odd $m_1 + m_2$, $F_2(y_m) - F_2(h_2) \ge 0$, and summing over the four nearest neighbors $|m| = 1$ (weight $e^{-a}$) using~\eqref{eq:Fk-bounds} and $\theta_- > 2e^{-a/2}$ gives
+\[
+  \sum_{|m|=1} e^{-a}\,\mathbb{E}_*\bigl[F_2(y_m) - F_2(h_2)\bigr]
+  \ge 4e^{-a}\,\theta_- L_1(a)\bigl(1 + \overline{C}_1(1)\bigr)
+  > \frac{32a(a-1)}{\pi^2} e^{-2a}\bigl(1 + \overline{C}_1(1)\bigr).
+\]
+\item For every nonzero even $m = (m_1, m_2) \in \mathbb{Z}^2$, \eqref{eq:Fk-bounds} gives
+\[
+  \mathbb{E}_*\bigl[F_2(0) - F_2(y_m)\bigr]
+  \le \theta_+ U_1(a)\bigl(1 - C_1(m)\bigr)
+  < \frac{2a}{\pi^2}\theta_+\bigl(1 - C_1(m)\bigr).
+\]
+\end{itemize}
+Write $\alpha = \theta_1 - \pi$ and $\beta = \theta_2 - \pi$. Since $m_1 + m_2$ is even, $m_1\theta_1 + m_2\theta_2 \equiv m_1\alpha + m_2\beta \pmod{2\pi}$, so by $|\sin((m_1\alpha + m_2\beta)/2)| \le |m_1||\sin(\alpha/2)| + |m_2||\sin(\beta/2)|$ and Cauchy--Schwarz,
+\[
+  1 - \cos(m_1\theta_1 + m_2\theta_2)
+  \le (|m_1| + |m_2|)\bigl(|m_1|(1 + \cos\theta_1) + |m_2|(1 + \cos\theta_2)\bigr).
+\]
+Adding the swapped term $(m_2, m_1)$ and dividing by $2$ yields
+\begin{multline*}
+  \frac{1}{2}\Bigl(\bigl(1 - \cos(m_1\theta_1 + m_2\theta_2)\bigr)
+  + \bigl(1 - \cos(m_2\theta_1 + m_1\theta_2)\bigr)\Bigr) \\
+  \le (|m_1| + |m_2|)^2 \Bigl(1 + \frac{\cos\theta_1 + \cos\theta_2}{2}\Bigr).
+\end{multline*}
+Integrating against $\mu_1$ and using $(|m_1| + |m_2|)^2 \le 2|m|^2$ gives
+\[
+  \sum_{\substack{m \in \mathbb{Z}^2 \setminus \{0\} \\ m_1 + m_2\text{ even}}}
+  e^{-a|m|^2}\bigl(1 - C_1(m)\bigr)
+  \le \Biggl(\sum_{\substack{m \in \mathbb{Z}^2 \\ |m|^2\text{ even}}} 2|m|^2 e^{-a|m|^2}\Biggr)
+  \bigl(1 + \overline{C}_1(1)\bigr).
+\]
+
+For $a \ge 2.5$, put $y = e^{-a} < 0.0821$. By~\eqref{eq:series-bounds}, $s_+(y) < 1.0001$, $s_-(y) < 2.0001 y$, $t_+(y) < 8.001 y^4$, and $t_-(y) < 2.0001 y$, so
+\[
+  \sum_{\substack{m \in \mathbb{Z}^2 \\ |m|^2\text{ even}}} 2|m|^2 y^{|m|^2}
+  = 4t_+(y)s_+(y) + 4t_-(y)s_-(y) < 32.01\,y^4 + 16.01\,y^2 < 16.23\,e^{-2a}.
+\]
+Also $\theta_+ \le 1 + 2e^{-5}/(1 - e^{-15}) < 1.014$. Hence
+\[
+  \Delta_2(a) \ge \frac{a}{\pi^2} e^{-2a}\bigl(1 + \overline{C}_1(1)\bigr)
+  \bigl(32(a-1) - 2 \cdot 1.014 \cdot 16.23\bigr).
+\]
+Since $32(a-1) \ge 48.0 > 32.92$, we get $\Delta_2(a) \ge \kappa_2(a)(1 + \overline{C}_1(1))$ with $\kappa_2(a) > 0$ for all $a \ge 2.5$, completing the proof for all $a > 0$.
+
+\subsection{Equality and rigidity}
+
+If $\Delta_2(a) = 0$, then $\overline{C}_1(1) = -1$, forcing $C_1(e_1) = C_1(e_2) = -1$. By Cauchy--Schwarz and stationarity, $U_{m+e_1} = -U_m$ and $U_{m+e_2} = -U_m$ almost surely for all $m \in \mathbb{Z}^2$. As in Section~\ref{sec:k3}, since $H_{2,1} = \{\pm e_1, \pm e_2\}$ generates $\mathbb{Z}^2$, this forces $O_m S_2 = O_0 S_2$ and $b_m - b_0 \equiv (m_1 + m_2) O_0 h_2 \pmod{O_0 S_2}$ for all $m \in \mathbb{Z}^2$, so every realization in the support of $\mathbb{P}$ is a rigid copy of $D_4$. Periodic uniqueness follows from Section~\ref{subsec:periodic-cm}.
+
+\section{Parallel arithmetic progressions over the body-centered cubic lattice (\texorpdfstring{$k=1$}{k=1})}\label{sec:k1}
+
+Here $S_1 = \sqrt{2}\,\mathbb{Z}$, $P_3 = \sqrt{2}\,D_3^* = \sqrt{2}\,\mathbb{Z}^3 \cup \sqrt{2}(\mathbb{Z} + \tfrac{1}{2})^3$, and $P_3^* = \frac{1}{\sqrt{2}} D_3$, where $D_3 = \{v \in \mathbb{Z}^3 : v_1 + v_2 + v_3 \in 2\mathbb{Z}\}$ is the three-dimensional face-centered cubic lattice. Parametrize $\mathbb{T}_3 = \mathbb{R}^3/P_3^*$ by $\xi = x/\sqrt{2}$ with $x \in \mathbb{R}^3/D_3$, so $2\pi m \cdot \xi = 2\pi(m/\sqrt{2}) \cdot x$. The parity character $\chi_3(m)$ equals $e^{2\pi i (m/\sqrt{2}) \cdot x_*}$ at $x_* = (1,0,0) \bmod D_3$. Put
+\[
+  \psi(x) = \prod_{i=1}^3 \cos(\pi x_i) = \frac{1}{8}\sum_{s \in \{\pm 1\}^3} e^{\pi i s \cdot x},
+  \qquad
+  \overline{C}_d(\mathrm{odd}) = \frac{1}{8}\sum_{m \in \sqrt{2}\{\pm 1/2\}^3} C_d(m)
+  = \int_{\mathbb{R}^3/D_3} \psi(x)\,d\mu_d.
+\]
+By~\eqref{eq:energy-rep},
+\[
+  \Delta_1(a) := \underline{E}_a(X) - E_{D_4}(a)
+  = \sum_{m \in P_3} e^{-a|m|^2}\,\mathbb{E}_*\Bigl[F_1(y_m) - F_1\Bigl(\frac{1-\chi_3(m)}{2} h_1\Bigr)\Bigr].
+\]
+
+We use two elementary shell inequalities on $\mathbb{R}^3/D_3$ for $\phi_{\mathrm{SC},d}(x)$ (the shell average of $e^{2\pi i w \cdot x}$ over $w \in \mathbb{Z}^3$ with $|w|^2 = d \ge 1$) and $\phi_{\mathrm{odd},r}(x)$ (the shell average over $w \in (\mathbb{Z}+\tfrac{1}{2})^3$ with $|w|^2 = r$):
+\begin{equation}\label{eq:bcc-shells}
+\begin{aligned}
+  1 - \phi_{\mathrm{SC},d}(x) &\le 2d\bigl(1 - |\psi(x)|^{2/3}\bigr) \le 2d\bigl(1 \pm \psi(x)\bigr), \\
+  1 - \phi_{\mathrm{odd},r}(x) &\le 4r\bigl(1 - \psi(x)\bigr).
+\end{aligned}
+\end{equation}
+For the first bound, Lemma~\ref{lem:shell}(1) gives
+\[
+  1 - \phi_{\mathrm{SC},d}(x)
+  \le \frac{d}{3}\sum_{i=1}^3 \bigl(1 - \cos(2\pi x_i)\bigr)
+  = \frac{2d}{3}\sum_{i=1}^3 \bigl(1 - \cos^2(\pi x_i)\bigr)
+  \le 2d\bigl(1 - |\psi(x)|^{2/3}\bigr)
+\]
+by the arithmetic--geometric mean inequality on $\cos^2(\pi x_i)$. Moreover, for every $t \in [-1,1]$, $|t|^{2/3} \ge \max(t,-t)$ since $|t|^{2/3} \ge |t|$, giving both signs $1 - |t|^{2/3} \le 1 \pm t$. For the second bound, write $x = l + t$ with $l \in \mathbb{Z}^3$ and $|t_i| \le \tfrac{1}{2}$. If $\sum l_i$ is odd then $\psi(x) \le 0$, so $1 - \psi(x) \ge 1$ while $1 - \phi_{\mathrm{odd},r}(x) \le 2 < 4r$ (since $r \ge 3/4$). If $\sum l_i$ is even then $e^{2\pi i w \cdot l} = 1$, so averaging over signs of $w_i = o_i/2$ ($o_i$ odd) gives
+\[
+  1 - \prod_{i=1}^3 \cos(\pi o_i t_i) \le \sum_{i=1}^3 o_i^2\bigl(1 - \cos(\pi t_i)\bigr).
+\]
+Averaging over permutations of $(o_1, o_2, o_3)$ (where $\sum o_i^2 = 4r$) yields
+\[
+  \frac{4r}{3}\sum_{i=1}^3 \bigl(1 - \cos(\pi t_i)\bigr)
+  \le 4r\Bigl(1 - \prod_{i=1}^3 \cos(\pi t_i)\Bigr)
+  = 4r\bigl(1 - \psi(x)\bigr)
+\]
+by the arithmetic--geometric mean inequality on $\cos(\pi t_i) \in [0,1]$.
+
+\subsection{Large parameters: \texorpdfstring{$a \ge 1.9$}{a >= 1.9}}\label{subsec:k1-large}
+
+Apply Lemma~\ref{lem:jacobi} with $k=1$ directly in $\Delta_1(a)$:
+\begin{itemize}[leftmargin=1.8em]
+\item For odd $m \in \sqrt{2}(\mathbb{Z}+\tfrac{1}{2})^3$, $F_1(y_m) - F_1(h_1) \ge 0$, and summing over the eight nearest neighbors $m \in \sqrt{2}\{\pm\tfrac{1}{2}\}^3$ ($|m|^2 = 3/2$) gives by~\eqref{eq:Fk-bounds},
+\begin{align*}
+  \sum_{m \in \sqrt{2}\{\pm 1/2\}^3} e^{-3a/2}\,\mathbb{E}_*\bigl[F_1(y_m) - F_1(h_1)\bigr]
+  &\ge 8e^{-3a/2} \cdot \tfrac{1}{2} L_1(a)\bigl(1 + \overline{C}_1(\mathrm{odd})\bigr) \\
+  &> \frac{16a(a-1)}{\pi^2} e^{-2a}\bigl(1 + \overline{C}_1(\mathrm{odd})\bigr).
+\end{align*}
+\item For every nonzero even $m = \sqrt{2}\,w$ ($w \in \mathbb{Z}^3 \setminus \{0\}$), \eqref{eq:Fk-bounds} gives $\mathbb{E}_*[F_1(0) - F_1(y_m)] \le \frac{1}{2} U_1(a)(1 - C_1(\sqrt{2}\,w)) < \frac{a}{\pi^2}(1 - C_1(\sqrt{2}\,w))$. Grouping by $d = |w|^2$ and integrating the plus-sign case of~\eqref{eq:bcc-shells} against $\mu_1$ yields
+\[
+  \sum_{w \in \mathbb{Z}^3 \setminus \{0\}} e^{-2a|w|^2}\bigl(1 - C_1(\sqrt{2}\,w)\bigr)
+  \le \Biggl(2\sum_{w \in \mathbb{Z}^3} |w|^2 e^{-2a|w|^2}\Biggr)\bigl(1 + \overline{C}_1(\mathrm{odd})\bigr).
+\]
+\end{itemize}
+
+Put $y = e^{-2a}$. For $a \ge 1.9$, $y \le e^{-3.8} < 0.0224$, so $s(y) \le 1 + 2y/(1-y^3) < 1.045$ and $t(y) \le 2y/(1-4y^3) < 2.001 y$, giving
+\[
+  2\sum_{w \in \mathbb{Z}^3} |w|^2 y^{|w|^2} = 6t(y)s(y)^2 < 13.12\,y = 13.12\,e^{-2a}.
+\]
+Since $16(a-1) \ge 14.4 > 13.12$, we obtain $\Delta_1(a) \ge \kappa_1(a)(1 + \overline{C}_1(\mathrm{odd}))$ with $\kappa_1(a) > 0$ for all $a \ge 1.9$.
+
+\subsection{Reciprocal formulation for \texorpdfstring{$0 < a \le 1.9$}{0 < a <= 1.9}}
+
+For $0 < a \le 1.9$, rewrite $\Delta_1(a)$ via~\eqref{eq:Fk-fourier} and~\eqref{eq:bochner}:
+\[
+  \Delta_1(a) = \sqrt{\frac{\pi}{2a}}\sum_{n=1}^\infty 2q^{n^2/2}
+  \int_{\mathbb{R}^3/D_3} \Bigl(G_3(x/\sqrt{2})
+  - G_3\bigl(\tfrac{1-(-1)^n}{2} x_*/\sqrt{2}\bigr)\Bigr)\,d\mu_{n^2},
+\]
+where $G_3(x/\sqrt{2}) = \sum_{m \in P_3} e^{-a|m|^2}\cos(2\pi(m/\sqrt{2}) \cdot x)$. Suppose for a given $a \in (0,1.9]$ we have positive constants $c_{\mathrm{low}}, c_{\mathrm{up}}$ such that for all $x \in \mathbb{R}^3$,
+\begin{equation}\label{eq:G3-bounds}
+\begin{aligned}
+  G_3(x/\sqrt{2}) - G_3(x_*/\sqrt{2}) &\ge c_{\mathrm{low}}\bigl(1 + \psi(x)\bigr), \\
+  G_3(0) - G_3(x/\sqrt{2}) &\le c_{\mathrm{up}}\bigl(1 - \psi(x)\bigr).
+\end{aligned}
+\end{equation}
+Then every odd $n \ge 3$ contributes nonnegatively, $n=1$ contributes at least $2q^{1/2} c_{\mathrm{low}}(1 + \overline{C}_1(\mathrm{odd}))$, and every even $n = 2r$ ($r \ge 1$) loses at most $2q^{2r^2} c_{\mathrm{up}}(1 - \overline{C}_{4r^2}(\mathrm{odd})) \le 8r^2 q^{2r^2} c_{\mathrm{up}}(1 + \overline{C}_1(\mathrm{odd}))$ by~\eqref{eq:even-shell} averaged over $\sqrt{2}\{\pm\tfrac{1}{2}\}^3$. Thus
+\[
+  \Delta_1(a) \ge \sqrt{\frac{2\pi}{a}}\, q^{1/2} c_{\mathrm{up}}\bigl(1 + \overline{C}_1(\mathrm{odd})\bigr)
+  \Biggl(\frac{c_{\mathrm{low}}}{c_{\mathrm{up}}}
+  - 4q^{3/2}\sum_{r=1}^\infty r^2 q^{2(r^2-1)}\Biggr).
+\]
+Since $a \le 1.9$ implies $q = e^{-\pi^2/a} \le e^{-\pi^2/1.9} < 0.0056$, we have $\sum_{r=1}^\infty r^2 q^{2(r^2-1)} < 1.0001$, so it suffices to verify
+\begin{equation}\label{eq:ratio-crit}
+  \frac{c_{\mathrm{low}}}{c_{\mathrm{up}}} > 4.001\,q^{3/2}.
+\end{equation}
+
+\subsection{Intermediate parameters: \texorpdfstring{$1.6 \le a \le 1.9$}{1.6 <= a <= 1.9}}\label{subsec:k1-mid}
+
+Expand $G_3(x/\sqrt{2})$ directly over $P_3 = \sqrt{2}\,\mathbb{Z}^3 \cup \sqrt{2}(\mathbb{Z}+\tfrac{1}{2})^3$. For every $m \in \sqrt{2}(\mathbb{Z}+\tfrac{1}{2})^3$ we have $\cos(2\pi(m/\sqrt{2}) \cdot x_*) = -1 \le \cos(2\pi(m/\sqrt{2}) \cdot x)$, so retaining only the first odd shell $|m|^2 = 3/2$ and applying~\eqref{eq:bcc-shells} to all nonzero even shells gives the first inequality in~\eqref{eq:G3-bounds} with
+\[
+  c_{\mathrm{low}} = 8e^{-3a/2} - 2\sum_{w \in \mathbb{Z}^3} |w|^2 e^{-2a|w|^2}.
+\]
+Because $2|w|^2 - \frac{3}{2} \ge \frac{1}{2} > 0$ for every nonzero $w \in \mathbb{Z}^3$, the ratio $c_{\mathrm{low}}/e^{-3a/2}$ increases with $a$. At $a = 1.6$, setting $y = e^{-3.2} < 0.04077$ gives $s(y) < 1.0816$, $t(y) < 2.0006 y$, and $6t(y)s(y)^2 < 0.573 < 6.32\,e^{-2.4}$, so $c_{\mathrm{low}} \ge (8 - 6.32)e^{-3a/2} = 1.68\,e^{-3a/2}$ on $[1.6, 1.9]$.
+
+For the second inequality in~\eqref{eq:G3-bounds}, applying both bounds of~\eqref{eq:bcc-shells} to all nonzero shells gives
+\[
+  c_{\mathrm{up}} = 2\sum_{w \in \mathbb{Z}^3} |w|^2 e^{-2a|w|^2}
+  + 4\sum_{w \in (\mathbb{Z}+1/2)^3} |w|^2 e^{-2a|w|^2}.
+\]
+With $z = e^{-a/2} \le e^{-0.8} < 0.4494$, the second sum equals
+\[
+  3\Biggl(\sum_{o\text{ odd}} o^2 z^{o^2}\Biggr)\Biggl(\sum_{o\text{ odd}} z^{o^2}\Biggr)^2
+  \le 3 \cdot \frac{2z}{1 - 9z^8} \cdot \Bigl(\frac{2z}{1 - z^8}\Bigr)^2
+  < 24.5\,z^3 = 24.5\,e^{-3a/2}.
+\]
+Adding the first sum ($< 6.32\,e^{-3a/2}$) gives $c_{\mathrm{up}} < 30.82\,e^{-3a/2}$, whence $c_{\mathrm{low}}/c_{\mathrm{up}} > 1.68/30.82 > 0.054$. Meanwhile $4.001\,q^{3/2} < 4.001 \cdot (0.0056)^{3/2} < 0.0017$, confirming~\eqref{eq:ratio-crit}.
+
+\subsection{Small parameters: \texorpdfstring{$0 < a \le 1.6$}{0 < a <= 1.6}}\label{subsec:k1-small}
+
+Apply three-dimensional Poisson summation to $G_3(x/\sqrt{2})$ on $P_3$ (covolume $\sqrt{2}$, dual $P_3^* = \frac{1}{\sqrt{2}}D_3$). Putting $a' = \pi^2/(2a) \ge \pi^2/3.2 > 3.084$, we obtain
+\[
+  G_3(x/\sqrt{2}) = \frac{1}{\sqrt{2}}\Bigl(\frac{\pi}{a}\Bigr)^{3/2} F_{\mathrm{FCC}}(x),
+  \qquad
+  F_{\mathrm{FCC}}(x) := \sum_{v \in D_3} e^{-a'|x-v|^2}.
+\]
+Because the common prefactor cancels in~\eqref{eq:ratio-crit}, it suffices to prove~\eqref{eq:G3-bounds} for $F_{\mathrm{FCC}}$ with $c_{\mathrm{low}} = 0.075\,e^{-a'}$ and $c_{\mathrm{up}} = 0.85\,a'$, since $q = e^{-2a'}$ and at $a' \ge 3.084$ we have
+\[
+  \frac{c_{\mathrm{low}}}{c_{\mathrm{up}}} = \frac{0.075}{0.85\,a'} e^{-a'} > 4.001\,e^{-3a'}
+  \Longleftarrow \frac{e^{2a'}}{a'} > 45.35,
+\]
+which holds as $e^{2a'}/a'$ increases for $a' > 1/2$ and exceeds $154$ at $a' = 3.084$.
+
+To establish both bounds for $F_{\mathrm{FCC}}$ at $a' \ge 3.084$, write $x = l + t$ with $l \in \mathbb{Z}^3$, $|t_i| \le \tfrac{1}{2}$, and $u = |t|^2 \le \tfrac{3}{4}$. Put $A_+ = \sum_{n \in 2\mathbb{Z}} e^{-a'n^2}$ and $A_- = \sum_{n \in 2\mathbb{Z}+1} e^{-a'n^2}$. At $a' \ge 3.084$ we have $e^{-a'} < 0.0458$, $A_+ < 1.0001$, and $A_- < 2.0001 e^{-a'} < 0.092$, so
+\[
+  F_{\mathrm{FCC}}(0) = A_+^3 + 3A_+ A_-^2 < 1.026,
+  \qquad
+  F_{\mathrm{FCC}}(x_*) = 3A_+^2 A_- + A_-^3 < 6.02\,e^{-a'}.
+\]
+
+\paragraph{Upper bound}
+If $\sum l_i$ is odd then $\psi(x) \le 0$, so $1 - \psi(x) \ge 1$ and $F_{\mathrm{FCC}}(0) - F_{\mathrm{FCC}}(x) \le F_{\mathrm{FCC}}(0) < 1.026 < 0.85 a'(1 - \psi(x))$. If $\sum l_i$ is even, then $l \in D_3$, so pairing $v$ with $-v$ in $D_3$ gives $F_{\mathrm{FCC}}(l+t) \ge e^{-a'u} F_{\mathrm{FCC}}(0)$, whence $F_{\mathrm{FCC}}(0) - F_{\mathrm{FCC}}(x) \le a'u\, F_{\mathrm{FCC}}(0)$. Moreover, $\cos(\pi t_i) = 1 - 2\sin^2(\pi t_i/2) \le 1 - 4t_i^2$, so by the arithmetic--geometric mean inequality $\psi(x) = \prod_{i=1}^3 \cos(\pi t_i) \le (1 - \frac{4}{3}u)^3 \le 1 - \frac{4}{3}u$, that is, $u \le \frac{3}{4}(1 - \psi(x))$. Thus $F_{\mathrm{FCC}}(0) - F_{\mathrm{FCC}}(x) \le \frac{3}{4}\cdot 1.026\,a'(1 - \psi(x)) < 0.85 a'(1 - \psi(x))$.
+
+\paragraph{Lower bound}
+For either parity of $\sum l_i$ we have $F_{\mathrm{FCC}}(l+t) \ge F_{\mathrm{FCC}}(x_*+t)$: when $\sum l_i$ is odd they are equal by translation in $D_3$, and when $\sum l_i$ is even their difference factors as
+\[
+  F_{\mathrm{FCC}}(t) - F_{\mathrm{FCC}}(x_* + t)
+  = \prod_{i=1}^3 \Biggl(\sum_{n \in \mathbb{Z}} (-1)^n e^{-a'(n-t_i)^2}\Biggr) \ge 0,
+\]
+since by Poisson summation and Jacobi's product for the second theta function,
+\[
+  \sum_{n \in \mathbb{Z}} (-1)^n e^{-a'(n-t)^2}
+  = \sqrt{\frac{\pi}{a'}}\sum_{m \in \mathbb{Z}} e^{-\pi^2(m+1/2)^2/a'} \cos\bigl((2m+1)\pi t\bigr)
+\]
+has the sign of $\cos(\pi t) \ge 0$ on $|t| \le \tfrac{1}{2}$.
+
+Now group the odd-sum integer vectors $v \in D_3 + x_*$ by squared norm $d = |v|^2 \in \{1,3,5,\ldots\}$. On shell $d$, the ratio of the shifted sum to the unshifted sum is the shell average of $e^{-a'u}\cosh(2a' v \cdot t)$. Since $s \mapsto \cosh(\sqrt{s})$ is convex on $[0,\infty)$ and the shell average of $(v \cdot t)^2$ is $du/3$, Jensen's inequality bounds this ratio below by $\exp(f_d(u))$, where
+\[
+  f_d(u) = -a'u + \log\cosh\bigl(2a'\sqrt{du/3}\bigr).
+\]
+Because $z \mapsto \tanh(z)/z$ decreases on $(0,\infty)$, the derivative $f_d'(u) = -a' + (2a'^2 d/3)\tanh(z)/z$ (with $z = 2a'\sqrt{du/3}$) decreases, so $f_d$ is concave on $[0,\tfrac{3}{4}]$ with $f_d(0) = 0$. At the right endpoint $u = \tfrac{3}{4}$, using $\log\cosh z > z - \log 2$,
+\[
+  f_d(\tfrac{3}{4}) > a'\bigl(\sqrt{d} - \tfrac{3}{4}\bigr) - \log 2.
+\]
+For $d \ge 3$, this is strictly positive (at least $3.084(\sqrt{3} - 0.75) - 0.694 > 2.3$), so every shell $d \ge 3$ has ratio at least $1$. For $d = 1$ (weight $6e^{-a'}$), $f_1(\tfrac{3}{4}) > 3.084/4 - 0.6932 > 0.077 > 0.075$, so concavity gives $f_1(u) \ge \frac{4}{3}(0.075)u = 0.10 u$ on $[0,\tfrac{3}{4}]$. Using $e^{0.10 u} - 1 \ge 0.10 u$, we obtain
+\[
+  F_{\mathrm{FCC}}(l+t) - F_{\mathrm{FCC}}(x_*)
+  \ge F_{\mathrm{FCC}}(x_*+t) - F_{\mathrm{FCC}}(x_*)
+  \ge 0.6\,e^{-a'} u.
+\]
+Finally:
+\begin{itemize}[leftmargin=1.8em,topsep=2pt,itemsep=1pt]
+\item If $\sum l_i$ is odd, $1 + \psi(x) = 1 - \prod_{i=1}^3 \cos(\pi t_i) \le \sum_{i=1}^3 (1 - \cos(\pi t_i)) \le \frac{\pi^2}{2}u \le 5u$, giving $0.6 e^{-a'} u \ge 0.12 e^{-a'}(1 + \psi(x))$.
+\item If $\sum l_i$ is even and $u \ge \tfrac{1}{4}$, $1 + \psi(x) \le 2$, giving $0.6 e^{-a'} u \ge 0.15 e^{-a'} \ge 0.075 e^{-a'}(1 + \psi(x))$.
+\item If $\sum l_i$ is even and $u < \tfrac{1}{4}$, the single vector $v = l \in D_3$ gives $F_{\mathrm{FCC}}(l+t) \ge e^{-a'/4}$, so
+\[
+  F_{\mathrm{FCC}}(l+t) - F_{\mathrm{FCC}}(x_*)
+  \ge (e^{3a'/4} - 6.02)e^{-a'}
+  > 4e^{-a'} \ge 2e^{-a'}(1 + \psi(x)),
+\]
+since $e^{3 \cdot 3.084 / 4} > 10.09$.
+\end{itemize}
+
+This proves~\eqref{eq:G3-bounds} and hence~\eqref{eq:ratio-crit} for all $0 < a \le 1.6$. Combining Sections~\ref{subsec:k1-large}, \ref{subsec:k1-mid}, and~\ref{subsec:k1-small} gives $\Delta_1(a) \ge \kappa_1(a)(1 + \overline{C}_1(\mathrm{odd}))$ with $\kappa_1(a) > 0$ for every $a > 0$.
+
+\subsection{Equality and rigidity}
+
+If $\Delta_1(a) = 0$, then $\overline{C}_1(\mathrm{odd}) = -1$, forcing $C_1(v) = -1$ for all eight vectors $v \in \sqrt{2}\{\pm\tfrac{1}{2}\}^3$. By Cauchy--Schwarz and $P_3$-stationarity, $U_{m+v} = -U_m$ almost surely for every $m \in P_3$ and every $v \in \sqrt{2}\{\pm\tfrac{1}{2}\}^3$. Because $S_1 = \sqrt{2}\,\mathbb{Z}$ has $H_{1,1} = \{\pm 1\}$, this says precisely $b_{m+v} - b_m \equiv \frac{1}{\sqrt{2}} \pmod{\sqrt{2}\,\mathbb{Z}}$ for all $m \in P_3$ and $v \in \sqrt{2}\{\pm\tfrac{1}{2}\}^3$. Since the eight vectors $\sqrt{2}\{\pm\tfrac{1}{2}\}^3$ generate $P_3 = \sqrt{2}\,D_3^*$ (for example, $\sqrt{2}(\tfrac{1}{2},\tfrac{1}{2},\tfrac{1}{2}) + \sqrt{2}(\tfrac{1}{2},-\tfrac{1}{2},-\tfrac{1}{2}) = \sqrt{2}(1,0,0)$), it follows that $b_m - b_0 \equiv \frac{1 - \chi_3(m)}{2} h_1 \pmod{S_1}$ for every $m \in P_3$. Thus every realization in the support of $\mathbb{P}$ is a rigid copy of $D_4'$, hence of $D_4$. Periodic uniqueness follows from Section~\ref{subsec:periodic-cm}, completing the proofs of Theorems~\ref{thm:gaussian} and~\ref{thm:cm}.
+
+\enlargethispage{2\baselineskip}
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}
+
+\bibitem{CKS09}
+H.~Cohn, A.~Kumar, and A.~Sch\"urmann,
+\emph{Ground states and formal duality relations in the Gaussian core model},
+Phys.\ Rev.~E \textbf{80} (2009), 061116; \href{https://arxiv.org/abs/0911.2169}{arXiv:0911.2169}
+
+\bibitem{GoelSteep26}
+D.~Goel,
+\emph{Four-dimensional crystallization holds for steep forces, settling Torquato--Stillinger's (2008) 4D Gaussian-core conjecture at low density},
+Zenodo, 2026; \href{https://doi.org/10.5281/zenodo.25582075}{doi:10.5281/zenodo.25582075}
+
+\bibitem{GoelLayers26}
+D.~Goel,
+\emph{Gaussian optimality of $D_4$ at every rate in cases of the Torquato--Stillinger (2008) conjecture: FCC and triangular layers, local perturbations, separated defect clusters, and selected checkerboard tori},
+Zenodo, 2026; \href{https://doi.org/10.5281/zenodo.25771574}{doi:10.5281/zenodo.25771574}
+
+\bibitem{LuoWei26}
+S.~Luo and J.~Wei,
+\emph{On minima of theta and Epstein zeta functions in dimension four},
+preprint, 2026; \href{https://arxiv.org/abs/2609.37615}{arXiv:2609.37615}
+
+\bibitem{TS08}
+S.~Torquato and F.~H.~Stillinger,
+\emph{New duality relations for classical ground states},
+Phys.\ Rev.\ Lett.\ \textbf{100} (2008), 020602; \href{https://arxiv.org/abs/0710.5315}{arXiv:0710.5315}
+
+\end{thebibliography}
+
+\end{document}
